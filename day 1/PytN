@@ -1,0 +1,137 @@
+import tkinter as tk
+from tkinter import messagebox
+import random
+
+class RockPaperScissors:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Камень, ножницы, бумага")
+        self.root.geometry("500x550")
+        self.root.configure(bg="#03420d")
+        self.root.resizable(False, False)
+        self.player_score = 0
+        self.computer_score = 0
+        self.draws = 0
+        title = tk.Label(
+            root, text="Камень, Ножницы, Бумага",
+            font=("Arial", 20, "bold"),
+            bg="#21a03d", fg="#ecf0f1"
+        )
+        title.pack(pady=15)
+        self.score_label = tk.Label(
+            root,
+            text="Вы: 0   |   Компьютер: 0   |   Ничьи: 0",
+            font=("Arial", 14),
+            bg="#0e5e1c", fg="#f1c40f"
+        )
+        self.score_label.pack(pady=10)
+        choice_frame = tk.Frame(root, bg="#0c5215")
+        choice_frame.pack(pady=20)
+        self.player_choice_label = tk.Label(
+            choice_frame, text="❔",
+            font=("Arial", 60),
+            bg="#197507", fg="#ecf0f1",
+            width=3
+        )
+        self.player_choice_label.grid(row=0, column=0, padx=20)
+        vs_label = tk.Label(
+            choice_frame, text="VS",
+            font=("Arial", 20, "bold"),
+            bg="#0a5a11", fg="#e74c3c"
+        )
+        vs_label.grid(row=0, column=1, padx=10)
+        self.computer_choice_label = tk.Label(
+            choice_frame, text="❔",
+            font=("Arial", 60),
+            bg="#085508", fg="#ecf0f1",
+            width=3
+        )
+        self.computer_choice_label.grid(row=0, column=2, padx=20)
+        self.result_label = tk.Label(
+            root, text="Сделайте выбор",
+            font=("Arial", 16, "bold"),
+            bg="#0e5219", fg="#34db34"
+        )
+        self.result_label.pack(pady=15)
+        buttons_frame = tk.Frame(root, bg="#055c0c")
+        buttons_frame.pack(pady=20)
+        btn_style = {
+            "font": ("Arial", 12, "bold"),
+            "width": 8,
+            "height": 3,
+            "bg": "#34db42",
+            "fg": "white",
+            "activebackground": "#29b929",
+            "activeforeground": "white",
+            "bd": 0,
+            "cursor": "hand2"
+        }
+        self.rock_btn = tk.Button(
+            buttons_frame, text="🪨\nКамень",
+            command=lambda: self.play("камень"), **btn_style
+        )
+        self.rock_btn.grid(row=0, column=0, padx=8)
+        self.scissors_btn = tk.Button(
+            buttons_frame, text="✂️\nНожницы",
+            command=lambda: self.play("ножницы"), **btn_style
+        )
+        self.scissors_btn.grid(row=0, column=1, padx=8)
+        self.paper_btn = tk.Button(
+            buttons_frame, text="📄\nБумага",
+            command=lambda: self.play("бумага"), **btn_style
+        )
+        self.paper_btn.grid(row=0, column=2, padx=8)
+        reset_btn = tk.Button(
+            root, text="Сбросить счёт",
+            command=self.reset_score,
+            font=("Arial", 11),
+            bg="#e74c3c", fg="white",
+            activebackground="#c0392b",
+            activeforeground="white",
+            bd=0, padx=20, pady=8,
+            cursor="hand2"
+        )
+        reset_btn.pack(pady=10)
+    def play(self, player_choice):
+        options = ["камень", "ножницы", "бумага"]
+        emoji = {"камень": "🪨", "ножницы": "✂️", "бумага": "📄"}
+        computer_choice = random.choice(options)
+        self.player_choice_label.config(text=emoji[player_choice])
+        self.computer_choice_label.config(text=emoji[computer_choice])
+        if player_choice == computer_choice:
+            self.draws += 1
+            self.result_label.config(text="Ничья", fg="#f1c40f")
+        elif (
+            (player_choice == "камень" and computer_choice == "ножницы") or
+            (player_choice == "ножницы" and computer_choice == "бумага") or
+            (player_choice == "бумага" and computer_choice == "камень")
+        ):
+            self.player_score += 1
+            self.result_label.config(text="Выпобедили", fg="#2ecc71")
+        else:
+            self.computer_score += 1
+            self.result_label.config(text="Бот победил", fg="#e74c3c")
+
+        self.update_score()
+
+    def update_score(self):
+        self.score_label.config(
+            text=f"Вы: {self.player_score}   |   "
+                 f"Компьютер: {self.computer_score}   |   "
+                 f"Ничьи: {self.draws}"
+        )
+    def reset_score(self):
+        if messagebox.askyesno("Сброс"):
+            self.player_score = 0
+            self.computer_score = 0
+            self.draws = 0
+            self.player_choice_label.config(text="❔")
+            self.computer_choice_label.config(text="❔")
+            self.result_label.config(text="Сделайте выбор!", fg="#3498db")
+            self.update_score()
+
+            
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = RockPaperScissors(root)
+    root.mainloop()
